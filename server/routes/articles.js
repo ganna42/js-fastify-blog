@@ -1,9 +1,10 @@
 // @ts-check
 
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import i18next from "i18next";
-import { articles } from "../../db/schema/index.js";
+import { articles, comments } from "../../db/schema/index.js";
 import { validateArticle } from "../validators/article.js";
+import { validateComment } from "../validators/comment.js";
 
 export default (app) => {
   const findArticle = async (id) => {
@@ -14,6 +15,32 @@ export default (app) => {
       .limit(1);
 
     return article ?? null;
+  };
+
+  const findComments = async (id) =>
+    app.db
+      .select()
+      .from(comments)
+      .where(eq(comments.articleId, Number(id)))
+      .orderBy(desc(comments.createdAt), desc(comments.id));
+
+  const renderArticle = async (reply, id, extra = {}) => {
+    const article = await findArticle(id);
+
+    if (!article) {
+      reply.callNotFound();
+      return reply;
+    }
+
+    reply.render("articles/show", {
+      article,
+      comments: await findComments(id),
+      comment: { author: "", content: "" },
+      errors: [],
+      ...extra,
+    });
+
+    return reply;
   };
 
   const updateArticle = async (req, reply) => {
@@ -77,7 +104,33 @@ export default (app) => {
       return reply;
     })
     .get("/articles/:id", { name: "article" }, async (req, reply) => {
-      reply.render("articles/show", { article: await findArticle(req.params.id) });
+      await renderArticle(reply, req.params.id);
+      return reply;
+    })
+    .post("/articles/:id/comments", { name: "articleComments" }, async (req, reply) => {
+      const { id } = req.params;
+      const article = await findArticle(id);
+
+      if (!article) {
+        reply.callNotFound();
+        return reply;
+      }
+
+      const { data, errors } = validateComment(req.body?.data);
+
+      if (errors) {
+        req.flash("error", i18next.t("views.comments.create.error"));
+        reply.code(422);
+        await renderArticle(reply, id, {
+          comment: req.body?.data ?? {},
+          errors,
+        });
+        return reply;
+      }
+
+      await app.db.insert(comments).values({ articleId: Number(id), ...data });
+      req.flash("info", i18next.t("views.comments.create.success"));
+      reply.redirect(app.reverse("article", { id }));
       return reply;
     })
     .get("/articles/:id/edit", { name: "editArticle" }, async (req, reply) => {

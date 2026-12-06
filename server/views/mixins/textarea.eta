@@ -6,9 +6,10 @@
     .join('. ');
   const inputId = `data_${it.propertyName}`;
   const fieldClass = 'w-full rounded border border-gray-300 px-3 py-2';
+  const entityName = it.entityName ?? 'article';
 %>
 <div class="mb-4">
-  <label class="mb-1 block text-sm font-medium" for="<%= inputId %>"><%= it.t(`views.article.${it.propertyName}.label`) %></label>
+  <label class="mb-1 block text-sm font-medium" for="<%= inputId %>"><%= it.t(`views.${entityName}.${it.propertyName}.label`) %></label>
   <textarea
     id="<%= inputId %>"
     name="data[<%= it.propertyName %>]"

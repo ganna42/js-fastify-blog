@@ -1,2 +1,42 @@
 <% layout("../layouts/application", { header: it.article.title }) %>
 <%~ include("../mixins/article", { content: it.article.content }) %>
+
+<section class="mt-10 border-t border-gray-200 pt-6">
+  <h2 class="text-2xl font-bold"><%= it.t('views.comments.index.header') %></h2>
+
+  <% if (it.comments.length === 0) { %>
+  <p class="mt-3 text-gray-600"><%= it.t('views.comments.index.empty') %></p>
+  <% } else { %>
+  <ul class="mt-4 space-y-4">
+    <% it.comments.forEach((comment) => { %>
+    <li class="rounded border border-gray-200 p-4">
+      <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <span class="font-semibold"><%= comment.author %></span>
+        <time class="text-sm text-gray-500" datetime="<%= comment.createdAt %>"><%= it.formatDate(comment.createdAt) %></time>
+      </div>
+      <%~ include("../mixins/article", { content: comment.content }) %>
+    </li>
+    <% }) %>
+  </ul>
+  <% } %>
+
+  <form class="mt-8" action="<%= it.route('articleComments', { id: it.article.id }) %>" method="post">
+    <%~ include("../mixins/input", {
+      entity: it.comment,
+      propertyName: 'author',
+      errors: it.errors,
+      entityName: 'comments',
+      placeholder: it.t('views.comments.author.placeholder'),
+      type: 'text',
+    }) %>
+    <%~ include("../mixins/textarea", {
+      entity: it.comment,
+      propertyName: 'content',
+      errors: it.errors,
+      entityName: 'comments',
+      placeholder: it.t('views.comments.content.placeholder'),
+      rows: 5,
+    }) %>
+    <%~ include("../mixins/submit", { value: it.t('views.comments.form.submit') }) %>
+  </form>
+</section>

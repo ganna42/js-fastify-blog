@@ -62,6 +62,36 @@ export default {
           submit: "Create",
         },
       },
+      comments: {
+        index: {
+          header: "Comments",
+          empty: "No comments yet",
+        },
+        author: {
+          label: "Name",
+          placeholder: "Your name",
+        },
+        content: {
+          label: "Comment",
+          placeholder: "Write a comment",
+        },
+        form: {
+          submit: "Add comment",
+        },
+        create: {
+          success: "Comment added",
+          error: "Failed to add comment",
+        },
+        errors: {
+          author: {
+            required: "Name is required",
+          },
+          content: {
+            required: "Comment text is required",
+          },
+          invalid: "Invalid value",
+        },
+      },
 
       welcome: {
         index: {
